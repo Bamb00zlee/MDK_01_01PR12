@@ -1,4 +1,5 @@
 ﻿using Book_Патрушева.Classes;
+using Microsoft.Win32;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -110,6 +111,120 @@ namespace Book_Патрушева
                
             }
             CreateUI(FindBook);
+        }
+
+        private void Get_Load(object sender, RoutedEventArgs e)
+        {
+            OpenFileDialog dialog = new OpenFileDialog();
+            dialog.Filter = "Текстовые файлы (*.txt)|*.txt|Все файлы (*.*)|*.*";
+
+            if (dialog.ShowDialog() != true)
+                return;
+
+            string[] lines = System.IO.File.ReadAllLines(dialog.FileName);
+
+            List<Classes.Author> loadedAuthors = new List<Classes.Author>();
+            List<Classes.Genre> loadedGenres = new List<Classes.Genre>();
+            List<Classes.Book> loadedBooks = new List<Classes.Book>();
+
+            string section = "";
+
+            foreach (string line in lines)
+            {
+                if (line == "АВТОРЫ") { section = "authors"; continue; }
+                if (line == "ЖАНРЫ") { section = "genres"; continue; }
+                if (line == "КНИГИ") { section = "books"; continue; }
+                if (line == "") continue;
+
+                string[] parts = line.Split('|');
+
+                if (section == "authors")
+                {
+                    loadedAuthors.Add(new Classes.Author(Convert.ToInt32(parts[0]), parts[1]));
+                }
+                else if (section == "genres")
+                {
+                    loadedGenres.Add(new Classes.Genre(Convert.ToInt32(parts[0]), parts[1]));
+                }
+                else if (section == "books")
+                {
+                    // жанры книги — parts[2] разбить по запятой, найти в loadedGenres
+                    List<Classes.Genre> bookGenres = new List<Classes.Genre>();
+                    if (parts[2] != "")
+                    {
+                        foreach (string gId in parts[2].Split(','))
+                        {
+                            Classes.Genre found = loadedGenres.Find(x => x.Id == Convert.ToInt32(gId));
+                            if (found != null)
+                                bookGenres.Add(found);
+                        }
+                    }
+
+                    // авторы книги — parts[3] разбить по запятой, найти в loadedAuthors
+                    List<Classes.Author> bookAuthors = new List<Classes.Author>();
+                    if (parts[3] != "")
+                    {
+                        foreach (string aId in parts[3].Split(','))
+                        {
+                            Classes.Author found = loadedAuthors.Find(x => x.Id == Convert.ToInt32(aId));
+                            if (found != null)
+                                bookAuthors.Add(found);
+                        }
+                    }
+
+                    loadedBooks.Add(new Classes.Book(
+                        Convert.ToInt32(parts[0]),
+                        parts[1],
+                        bookGenres,
+                        bookAuthors,
+                        Convert.ToInt32(parts[4])   // ← год из parts[4]
+                    ));
+                }
+
+                AllAuther = loadedAuthors;
+                AllGenre = loadedGenres;
+                AllBook = loadedBooks;
+
+                cbAuthors.Items.Clear();
+                AddAuthors();
+
+                cbGenres.Items.Clear();
+                AddGenres();
+
+                cbYear.Items.Clear();
+                AddYears();
+
+                CreateUI(AllBook);
+
+                MessageBox.Show("Загружено");
+            }
+        }
+
+        private void Get_Save(object sender, RoutedEventArgs e)
+        {
+            SaveFileDialog dialog = new SaveFileDialog();
+            dialog.Filter = "Текстовые файлы (*.txt)|*.txt|Все файлы (*.*)|*.*";
+
+            if (dialog.ShowDialog() != true)
+                return;
+
+            List<string> lines = new List<string>();
+
+            lines.Add("АВТОРЫ");
+            foreach (Classes.Author a in AllAuther)
+                lines.Add(a.Id + "|" + a.FIO);
+
+            lines.Add("ЖАНРЫ");
+            foreach (Classes.Genre g in AllGenre)
+                lines.Add(g.Id + "|" + g.Name);
+
+            lines.Add("КНИГИ");
+            foreach (Classes.Book b in AllBook)
+                lines.Add(b.Id + "|" + b.Name + "|" + b.Year);
+
+            System.IO.File.WriteAllLines(dialog.FileName, lines);
+
+            MessageBox.Show("Сохранено");
         }
     }
 }

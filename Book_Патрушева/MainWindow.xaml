@@ -5,7 +5,7 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="clr-namespace:Book_Патрушева"
         mc:Ignorable="d"
-        Title="MainWindow" Height="450" Width="800">
+        Title="MainWindow" Height="475" Width="800">
     <Grid>
         <Grid>
             <Grid.ColumnDefinitions>
@@ -51,8 +51,25 @@
                 VerticalAlignment="Top"
                 Grid.Column="2"
                 SelectionChanged="SelectAuthor"/>
+            <Button
+                Name="for_load"
+                Background="Black"
+                Foreground="White"
+                Content="Загрузить"
+                FontWeight="Bold" 
+                Margin="10,125,10,282"
+                Click="Get_Load"/>
+            <Button
+                Name="for_Save"
+                Background="Black"
+                Foreground="White"
+                Content="Сохранить"
+                FontWeight="Bold" 
+                Margin="10,125,10,282" 
+                Grid.Column="1"
+                Click="Get_Save"/>
         </Grid>
-        <ScrollViewer Grid.Column="3" Margin="0,121,10,0">
+        <ScrollViewer Margin="0,182,10,0">
             <StackPanel x:Name="parent">
 
             </StackPanel>
