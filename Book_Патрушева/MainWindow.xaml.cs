@@ -77,12 +77,12 @@ namespace Book_Патрушева
 
         private void Search_Book(object sender, KeyEventArgs e)
         {
-
+            Search();
         }
 
         private void SelectAuthor(object sender, SelectionChangedEventArgs e)
         {
-
+            Search();
         }
 
         public void Search()
@@ -92,23 +92,24 @@ namespace Book_Патрушева
             // если выбран автор
             if (cbAuthors.SelectedIndex > 0)
             {
-                Classes.Author SelectAuthor =AllAuther.Find(x => x.FIO == cbAuthors.SelectedIndex.ToString());
+                Classes.Author SelectAuthor =AllAuther.Find(x => x.FIO == cbAuthors.SelectedItem.ToString());
                 FindBook = FindBook.FindAll(x => x.Authors.Find(y => y.Id == SelectAuthor.Id) != null);
             }
 
             // елси выбран жанр
             if (cbGenres.SelectedIndex > 0)
             {
-                Classes.Genre SelectGender = AllGenre.Find(x => x.Name == cbGenres.SelectedIndex.ToString());
+                Classes.Genre SelectGender = AllGenre.Find(x => x.Name == cbGenres.SelectedItem.ToString());
                 FindBook = FindBook.FindAll(x => x.Genres.Find(y => y.Id == SelectGender.Id) != null);
             }
 
             // елси выбран год
             if (cbYear.SelectedIndex > 0)
             {
-                FindBook = FindBook.FindAll(x => x.Year == Convert.ToInt32(cbYear.SelectedIndex.ToString()));
-                CreateUI(FindBook);
+                FindBook = FindBook.FindAll(x => x.Year == Convert.ToInt32(cbYear.SelectedItem.ToString()));
+               
             }
+            CreateUI(FindBook);
         }
     }
 }
